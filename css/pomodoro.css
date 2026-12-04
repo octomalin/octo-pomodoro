@@ -1,0 +1,54 @@
+:root { --abysse: #0E1B2C; --corail: #FF6B4A; --corail-f: #C2401F; --lagune: #2EC4B6; --lagune-f: #1B8076; --ecume: #F6F4EF; --ardoise: #3A4556; --brume: #E4E1D8; --accent: var(--corail); }
+body[data-phase="pause"] { --accent: var(--lagune); }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--ecume); color: var(--ardoise); }
+.top { background: var(--abysse); color: #C9D3E0; padding: 22px 16px; text-align: center; }
+.top h1 { margin: 0; color: var(--ecume); font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-size: 2rem; letter-spacing: -.02em; }
+.top h1 span { color: var(--corail); }
+.top p { margin: 4px 0 0; }
+
+.carte { width: calc(100% - 32px); max-width: 460px; margin: 20px auto; background: #fff; border: 1px solid var(--brume); border-radius: 20px; padding: 20px 18px 16px; text-align: center; position: relative; flex: 1 0 auto; }
+.badge { display: table; margin: 0 auto 10px; background: var(--abysse); color: var(--ecume); font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+
+.onglets { display: inline-flex; background: var(--ecume); border-radius: 999px; padding: 4px; gap: 4px; }
+.onglet { border: 0; background: transparent; border-radius: 999px; padding: 8px 18px; font: inherit; font-weight: 600; color: var(--ardoise); cursor: pointer; }
+.onglet[aria-pressed="true"] { background: var(--abysse); color: var(--ecume); }
+
+.octave { margin: 14px auto 0; }
+.octave img { display: block; margin: 0 auto; width: 140px; height: 140px; }
+
+.cadran { position: relative; width: min(260px, 72vw); aspect-ratio: 1; margin: 6px auto 0; }
+.anneau { width: 100%; height: 100%; transform: rotate(-90deg); }
+.anneau circle { fill: none; stroke-width: 7; }
+.anneau-fond { stroke: var(--brume); }
+.anneau-plein { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 100 100; stroke-dashoffset: 0; }
+body[data-en-cours="true"] .anneau-plein { transition: stroke-dashoffset .3s linear; }
+.temps { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; font-size: clamp(3rem, 16vw, 4.2rem); font-weight: 700; color: var(--abysse); letter-spacing: -.02em; }
+
+.message { min-height: 1.5em; margin: 10px 0 14px; font-weight: 600; color: var(--abysse); }
+
+.commandes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.commandes .principal { grid-column: 1 / -1; }
+button.principal { border: 0; border-radius: 999px; padding: 14px; font: inherit; font-weight: 700; font-size: 1.1rem; cursor: pointer; background: var(--accent); color: var(--abysse); }
+button.secondaire { border: 1px solid var(--brume); border-radius: 999px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; background: var(--ecume); color: var(--abysse); }
+button.secondaire:hover { border-color: var(--accent); }
+
+.compteur { font-size: .9rem; margin: 14px 0 6px; }
+.compteur span:first-child { font-weight: 700; color: var(--abysse); }
+
+.reglages { text-align: left; border-top: 1px solid var(--brume); margin-top: 10px; padding-top: 8px; }
+.reglages summary { cursor: pointer; font-weight: 700; color: var(--abysse); padding: 6px 0; }
+.deux { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+label { display: block; font-size: .9rem; font-weight: 600; margin: 10px 0; }
+label.case { display: flex; align-items: center; gap: 8px; font-weight: 400; margin: 8px 0; }
+input[type=number] { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; border: 1px solid #cfcabd; border-radius: 10px; font: inherit; font-weight: 400; background: #fff; color: var(--abysse); }
+input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--corail-f); flex: none; }
+.aide { font-size: .85rem; color: #5d6676; margin: 6px 0 4px; }
+
+button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--lagune-f); outline-offset: 2px; }
+.visuel-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pied { text-align: center; font-size: .85rem; padding: 16px; }
+.pied a { color: var(--corail-f); }
+
+@media (prefers-reduced-motion: reduce) { .anneau-plein { transition: none; } }
+[hidden] { display: none !important; }

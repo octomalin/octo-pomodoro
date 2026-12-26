@@ -46,7 +46,15 @@
       <button type="button" id="passer" class="secondaire">Passer</button>
     </div>
 
-    <p class="compteur"><span id="termines">0</span> <span id="termines-mot">session terminée</span></p>
+    <section class="bilan" aria-labelledby="bilan-titre">
+      <h2 id="bilan-titre" class="visuel-cache">Bilan du jour</h2>
+      <p class="compteur" id="bilan-resume">Aujourd'hui : aucune session terminée pour l'instant.</p>
+      <div class="bilan-actions" id="bilan-actions" hidden>
+        <button type="button" id="copier-bilan" class="secondaire">Copier mon bilan</button>
+        <button type="button" id="partager-bilan" class="secondaire" hidden>Partager…</button>
+      </div>
+      <p id="bilan-texte" class="bilan-texte" hidden></p>
+    </section>
 
     <details class="reglages">
       <summary>Réglages</summary>
@@ -61,7 +69,8 @@
         </div>
         <label class="case"><input type="checkbox" name="son" checked> Petit son à la fin</label>
         <label class="case"><input type="checkbox" name="enchainer"> Enchaîner automatiquement travail et pause</label>
-        <p class="aide">Les réglages restent dans ce navigateur. Aucun compte, aucun envoi de données.</p>
+        <p class="aide">Les réglages et le bilan du jour restent dans ce navigateur. Aucun compte, aucun envoi de données.</p>
+        <button type="button" id="effacer-bilan" class="lien">Remettre le bilan du jour à zéro</button>
       </form>
     </details>
   </main>

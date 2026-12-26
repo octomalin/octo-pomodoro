@@ -33,8 +33,10 @@ button.principal { border: 0; border-radius: 999px; padding: 14px; font: inherit
 button.secondaire { border: 1px solid var(--brume); border-radius: 999px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; background: var(--ecume); color: var(--abysse); }
 button.secondaire:hover { border-color: var(--accent); }
 
-.compteur { font-size: .9rem; margin: 14px 0 6px; }
-.compteur span:first-child { font-weight: 700; color: var(--abysse); }
+.compteur { font-size: .95rem; font-weight: 600; color: var(--abysse); margin: 14px 0 8px; }
+.bilan-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 6px; }
+.bilan-texte { font-size: .85rem; background: var(--ecume); border-radius: 10px; padding: 8px 10px; text-align: left; user-select: all; overflow-wrap: anywhere; }
+button.lien { border: 0; background: none; padding: 6px 0; font: inherit; font-size: .85rem; color: var(--corail-f); text-decoration: underline; cursor: pointer; }
 
 .reglages { text-align: left; border-top: 1px solid var(--brume); margin-top: 10px; padding-top: 8px; }
 .reglages summary { cursor: pointer; font-weight: 700; color: var(--abysse); padding: 6px 0; }

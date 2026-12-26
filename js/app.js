@@ -1,14 +1,18 @@
 import {
   normaliserReglages, etatInitial, restant, demarrer, mettreEnPause, reinitialiser,
   phaseSuivante, avancer, formaterTemps, tempsEnMots, dureePhase, pose, message,
+  cleJour, normaliserBilan, ajouterSession, resumeBilan, texteBilan,
 } from "./minuteur.js";
 
 const CLE = "octo-pomodoro.reglages";
+const CLE_BILAN = "octo-pomodoro.bilan";
 const $ = (s) => document.querySelector(s);
 const el = {
   temps: $("#temps"), anneau: $("#anneau"), message: $("#message"), annonce: $("#annonce"),
   octave: $("#octave"), demarrer: $("#demarrer"), reinitialiser: $("#reinitialiser"), passer: $("#passer"),
-  termines: $("#termines"), terminesMot: $("#termines-mot"), form: $("#form-reglages"), badge: $("#badge-accelere"),
+  form: $("#form-reglages"), badge: $("#badge-accelere"),
+  bilanResume: $("#bilan-resume"), bilanActions: $("#bilan-actions"), copier: $("#copier-bilan"),
+  partager: $("#partager-bilan"), bilanTexte: $("#bilan-texte"), effacer: $("#effacer-bilan"),
   onglets: document.querySelectorAll(".onglet"),
 };
 
@@ -29,7 +33,19 @@ function enregistrerReglages(r) {
   try { localStorage.setItem(CLE, JSON.stringify(r)); } catch { /* rien : réglages valables pour cette visite */ }
 }
 
+// Bilan du jour : en démo accélérée, il reste en mémoire (jamais enregistré) pour ne pas fausser le vrai bilan.
+function chargerBilan() {
+  if (vitesse > 1) return normaliserBilan({}, cleJour());
+  try { return normaliserBilan(JSON.parse(localStorage.getItem(CLE_BILAN) || "{}"), cleJour()); }
+  catch { return normaliserBilan({}, cleJour()); }
+}
+function enregistrerBilan(b) {
+  if (vitesse > 1) return;
+  try { localStorage.setItem(CLE_BILAN, JSON.stringify(b)); } catch { /* bilan valable pour cette visite */ }
+}
+
 let reglages = chargerReglages();
+let bilan = chargerBilan();
 let etat = etatInitial(reglages);
 let minuterie = null;
 
@@ -88,16 +104,27 @@ function afficherTout() {
   el.octave.dataset.pose = p;
   el.message.textContent = message(etat, reglages);
   el.demarrer.textContent = etat.enCours ? "Suspendre" : (etat.restant < dureePhase(etat.phase, reglages) ? "Reprendre" : (etat.phase === "pause" ? "Démarrer la pause" : "Démarrer"));
-  el.termines.textContent = etat.termines;
-  el.terminesMot.textContent = etat.termines > 1 ? "sessions terminées" : "session terminée";
+  afficherBilan();
   afficher();
+}
+
+function afficherBilan() {
+  bilan = normaliserBilan(bilan, cleJour()); // passage à minuit : nouveau jour, nouveau bilan
+  el.bilanResume.textContent = resumeBilan(bilan);
+  el.bilanActions.hidden = bilan.sessions === 0;
+  if (bilan.sessions === 0) el.bilanTexte.hidden = true;
 }
 
 function annoncer(texte) { el.annonce.textContent = ""; setTimeout(() => { el.annonce.textContent = texte; }, 50); }
 
 function boucle() {
+  const avant = etat;
   const { etat: suivant, evenement } = avancer(etat, reglages, Date.now(), vitesse);
   etat = suivant;
+  if (evenement === "fin-travail") {
+    bilan = ajouterSession(bilan, avant.dureeTravail ?? reglages.travail, cleJour());
+    enregistrerBilan(bilan);
+  }
   if (evenement) {
     jouerSon();
     annoncer(message(etat, reglages));
@@ -135,6 +162,33 @@ el.onglets.forEach((b) => b.addEventListener("click", () => {
   etat = phaseSuivante(etat, reglages);
   afficherTout(); synchroniserMinuterie();
 }));
+
+// Partage du bilan : copier (partout) ou feuille de partage du téléphone (si le navigateur la propose).
+const texteAPartager = () => texteBilan(bilan, { demo: vitesse > 1 });
+function montrerTexte() { el.bilanTexte.textContent = texteAPartager(); el.bilanTexte.hidden = false; }
+el.copier.addEventListener("click", async () => {
+  montrerTexte();
+  try {
+    await navigator.clipboard.writeText(texteAPartager());
+    annoncer("Bilan copié. Colle-le où tu veux.");
+    el.copier.textContent = "Copié ✓";
+    setTimeout(() => { el.copier.textContent = "Copier mon bilan"; }, 2000);
+  } catch {
+    annoncer("Copie impossible ici : sélectionne le texte du bilan pour le copier.");
+  }
+});
+el.partager.hidden = typeof navigator.share !== "function";
+el.partager.addEventListener("click", async () => {
+  try { await navigator.share({ title: "Mon bilan octo-pomodoro", text: texteAPartager() }); }
+  catch { /* partage annulé : rien à faire */ }
+});
+el.effacer.addEventListener("click", () => {
+  bilan = normaliserBilan({}, cleJour());
+  enregistrerBilan(bilan);
+  etat = { ...etat, termines: 0 };
+  annoncer("Bilan du jour remis à zéro.");
+  afficherTout();
+});
 
 el.form.addEventListener("submit", (e) => e.preventDefault());
 el.form.addEventListener("change", () => {
